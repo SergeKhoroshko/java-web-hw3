@@ -1,0 +1,12 @@
+# Always store LF in the repository, whatever the operating system.
+* text=auto eol=lf
+
+# Windows scripts must keep CRLF, otherwise cmd cannot run them.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# gradlew is a shell script: CRLF breaks its shebang line.
+gradlew text eol=lf
+
+# Do not touch binary files.
+*.jar binary

@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.example'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.h2database:h2:2.3.232'
+
+    // Flyway runs the migrations in src/main/resources/db/migration.
+    // H2 support ships inside flyway-core, so no extra database module is needed.
+    implementation 'org.flywaydb:flyway-core:10.20.1'
+
+    // Flyway logs through SLF4J. Without a binding its migration report would
+    // be silent, and the task asks for the migrations to be visible in the log.
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.16'
+
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // The query service reads the sql/ folder relative to the working directory.
+    workingDir = projectDir
+    // Tests run against a throwaway in-memory database, so Flyway applies both
+    // migrations from scratch on every run and the file database is untouched.
+    // DB_CLOSE_DELAY=-1 keeps that database alive between connections.
+    systemProperty 'db.url', 'jdbc:h2:mem:hw3test;DB_CLOSE_DELAY=-1'
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        showStandardStreams = false
+    }
+}
+
+// Convenience tasks: the entry points can be started without the IDE.
+// The working directory is the project root, so the sql/ folder resolves.
+def app = { String taskName, String mainClass, String description ->
+    tasks.register(taskName, JavaExec) {
+        it.group = 'application'
+        it.description = description
+        it.classpath = sourceSets.main.runtimeClasspath
+        it.mainClass = mainClass
+        it.workingDir = projectDir
+    }
+}
+
+app('runQueries', 'com.example.hw3.service.DatabaseQueryService', 'Run every query method and print the results')
+app('clientCrud', 'com.example.hw3.service.ClientService', 'Run every ClientService CRUD method and print the results')

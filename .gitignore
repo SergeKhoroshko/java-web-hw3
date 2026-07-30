@@ -1,0 +1,30 @@
+# Build output
+build/
+out/
+
+# Gradle
+.gradle/
+
+# H2 database files
+data/
+*.mv.db
+*.trace.db
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
